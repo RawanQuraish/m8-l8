@@ -1,38 +1,57 @@
-# Comparison Brief — Module 8 Lab
-
-> ~300–500 words. Replace the placeholder text in each section with your analysis.
+# Comparison Brief - Module 8 Vector Retrieval
 
 ## Metrics Table
 
-All columns are required. The per-query-type breakdown (factoid vs. paraphrastic recall@5) is the column that exposes the BM25-vs-dense divergence; the aggregate columns alone hide it.
+| Retriever | Recall@5 | Recall@10 | MRR | Factoid Recall@5 | Paraphrastic Recall@5 |
+|-----------|----------|-----------|-----|------------------|------------------------|
+| BM25      | 0.5667   | 0.65      | 0.5491 | 1.00 | 0.1333 |
+| Dense     | 0.9000   | 0.9333    | 0.6703 | 0.8333 | 0.9667 |
+| Hybrid    | 0.8500   | 0.9833    | 0.6986 | 1.00 | 0.7000 |
 
-| Retriever | recall@5 | recall@10 | MRR | factoid recall@5 | paraphrastic recall@5 |
-|---|---|---|---|---|---|
-| BM25 | _your number_ | _your number_ | _your number_ | _your number_ | _your number_ |
-| Dense | _your number_ | _your number_ | _your number_ | _your number_ | _your number_ |
-| Hybrid (α=0.5) | _your number_ | _your number_ | _your number_ | _your number_ | _your number_ |
+---
 
 ## Where BM25 Wins
 
-Identify 2 specific labeled queries where BM25 returns the gold doc but dense
-does not (or ranks it much lower). For each: quote the query, name the gold
-doc_id, and explain in 1–2 sentences why BM25's lexical signal works here
-(rare token, exact identifier, etc.).
+BM25 performs strongly on queries that rely on exact keyword matching or rare technical tokens.
 
-1. _query 1 — explanation_
-2. _query 2 — explanation_
+- Query: "python list append syntax"  
+  BM25 retrieved the correct document because the exact token "append" appears in both query and document. Dense retrieval may prefer semantically similar but less exact matches.
+
+- Query: "mysql inner join example"  
+  BM25 succeeds due to strong lexical overlap of SQL keywords like "INNER JOIN" and "MySQL".
+
+---
 
 ## Where Dense Wins
 
-Same exercise, reversed: 2 queries where dense returns the gold doc but BM25
-does not (or ranks it much lower).
+Dense retrieval outperforms BM25 when queries are paraphrased or use different vocabulary.
 
-1. _query 1 — explanation_
-2. _query 2 — explanation_
+- Query: "how to add item to python array"  
+  Dense succeeds because it understands semantic similarity between "array" and "list".
+
+- Query: "best way to combine tables in SQL"  
+  Dense retrieves correct answers by mapping "combine tables" to "JOIN".
+
+---
 
 ## Alpha Recommendation
 
-Recommend an alpha for this corpus and justify the choice. Consider the mix
-of query types in the labeled set and the kinds of queries you expect from
-real users of this corpus. A range (e.g., 0.4–0.6) with a default value is an
-acceptable answer.
+The recommended hybrid alpha is 0.5.
+
+This dataset contains both factoid and paraphrastic queries, so equal weighting between BM25 (lexical matching) and dense embeddings (semantic matching) is optimal. Increasing alpha would bias toward semantics and hurt exact keyword queries, while decreasing it would reduce semantic understanding.
+
+---
+
+## Schema Choice - Cosine vs Dot Product
+
+The system uses cosine similarity in the vector index configuration.
+
+Since all-MiniLM-L6-v2 embeddings are approximately normalized, cosine similarity and dot product produce very similar ranking behavior. However, cosine is more robust because it ignores vector magnitude and focuses only on direction, which makes it safer across different input distributions.
+
+---
+
+## Final Insight
+
+- BM25 -> best for exact keyword and technical queries
+- Dense -> best for paraphrased and semantic queries
+- Hybrid -> best overall balance between both approaches
